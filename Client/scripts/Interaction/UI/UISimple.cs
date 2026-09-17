@@ -20,7 +20,7 @@ public partial class UISimple : Control, IUI
 		Orders.Visible = false;
 	}
 
-	public void Update(Logic.Tile tile, IList<ushort> squads)
+	public void Update(Core.Berlin.Tile_ tile, IList<ushort> squads)
 	{
 		Tile.GetNode<Label>("./Values/Pos").Text = $"Позиция ({tile.Pos.L1};{tile.Pos.L2})";
 		Tile.GetNode<Label>("./Values/Barrier").Visible = tile.Def.Capabilities.Barrier;
@@ -47,7 +47,7 @@ public partial class UISimple : Control, IUI
 		SquadList.Hide();
 	}
 
-	public void Update(Visual.SquadData vis, Logic.Squad squad, LocalePackString locale)
+	public void Update(Visual.SquadData vis, Core.Berlin.Squad_ squad, LocalePackString locale)
 	{
 		Squad.GetNode<Label>("./Selected/Name").Text = vis.Name;
 		Squad.GetNode<Label>("./Selected/Type").Text = "Тип: " + locale.Types[squad.Def.Stats.Type.ToString()];

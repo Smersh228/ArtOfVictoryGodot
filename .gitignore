@@ -5,6 +5,7 @@
 # IDEs
 .vscode/
 .zed/
+*.slnx
 
 #drawio
 *.drawio.bkp

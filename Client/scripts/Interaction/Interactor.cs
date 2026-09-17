@@ -52,8 +52,8 @@ enum Diff
 
 public class ImportedSquad<TOrder> where TOrder : unmanaged
 {
-	public Logic.Entities.Squads.Stats Stats { get; init; }
-	public Logic.Entities.Squads.FirePower FirePower { get; init; }
+	public Core.Berlin.Squad.Stats Stats { get; init; }
+	public Core.Berlin.Squad.FirePower FirePower { get; init; }
 	public HashSet<TOrder> Orders { get; init; }
 }
 
@@ -61,13 +61,13 @@ public partial class Interactor : Node
 {
 	private FreeCam cam = new();
 
-	private Logic.GameState session;
+	private Core.Berlin.GameState session;
 
 	private Visual.Session visuals;
 
 	readonly LocalePackString locale = new();
 
-	readonly Selectable<Logic.Pos> tile = new();
+	readonly Selectable<Core.Pos> tile = new();
 	readonly Selectable<ushort> squad = new();
 
 	// Getters
@@ -79,7 +79,7 @@ public partial class Interactor : Node
 		var temp = DataPack<ImportedSquad<Order>>.FromName("test");
 
 		var tSet = temp.Registry;
-		var nSet = new Logic.Entities.Squads.Definition[tSet.Length];
+		var nSet = new Core.Berlin.Squad.Definition[tSet.Length];
 		for (int i = 0; i < nSet.Length; i++)
 		{
 			HashSet<byte> nOrders = new(tSet[i].Orders.Count);
@@ -92,7 +92,7 @@ public partial class Interactor : Node
 				Orders = nOrders,
 			};
 		}
-		DataPack<Logic.Entities.Squads.Definition> pack = new()
+		DataPack<Core.Berlin.Squad.Definition> pack = new()
 		{
 			MetaData = temp.MetaData,
 			Keys = temp.Keys,
@@ -101,7 +101,7 @@ public partial class Interactor : Node
 		#endregion
 
 		byte R = 10;
-		session = new()
+		session = new([Core.Army.USSR, Core.Army.Germany])
 		{
 			Orders = new([], [], 2),
 			Squads = new(
@@ -110,7 +110,7 @@ public partial class Interactor : Node
 				positions: [new(0, 0), new(2, 3)],
 				set: pack.Registry
 			),
-			Map = Logic.Map.BuildRandomHexagonal(R, Loader.LoadTiles()),
+			Map = Core.Berlin.Map.BuildRandomHexagonal(R, Loader.LoadTiles()),
 		};
 
 		ViewPack3D vPack = ViewPack3D.FromName(tileName: "cuboid", squadName: "paper", keys: pack.Keys);

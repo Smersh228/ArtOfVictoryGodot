@@ -1,71 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using Logic.Entities.Tiles;
+using Core.Berlin.Tile;
 
-namespace Logic;
+namespace Core.Berlin;
 
-enum Axis
-{
-	///<summary> Top -> Bottom </summary>
-	L1,
-	///<summary> Bottom right -> Top left </summary>
-	L2,
-	///<summary> Bottom left -> Top Right </summary>
-	L3
-}
-
-///<summary> Axial coordinates directions (all 6 values)</summary>
-public static class Dir
-{
-	public static readonly Pos
-	Top = new(00, -1),
-	TopR = new(+1, -1),
-	BotR = new(+1, 00),
-	Bot = new(00, +1),
-	BotL = new(-1, +1),
-	TopL = new(-1, 00);
-}
-
-public record struct Pos(sbyte L1, sbyte L2) : IEquatable<Pos>
-{
-	static public Pos operator +(Pos a, Pos b) => new((sbyte)(a.L1 + b.L1), (sbyte)(a.L2 + b.L2));
-
-	static public Pos operator *(Pos a, byte b) => new((sbyte)(a.L1 * b), (sbyte)(a.L2 * b));
-
-	public readonly Vector2 Vec2
-	{
-		get
-		{
-			float x = HStep * L1;
-			float vOffset = -((L1 / 2f) + L2);
-			float y = VStep * vOffset;
-			return new(x, y);
-		}
-	}
-
-	// For 2D transformation
-	const float
-	Root3 = 1.732051f,
-	HStep = Root3 / 2f,
-	VStep = 1f;
-};
-
-public static class Vector2Extension
-{
-	/// <summary>
-	/// Returns angle in <b>degrees</b>
-	/// </summary>
-	public static float AngleTo(this Vector2 a, Vector2 b)
-	{
-		float dot = Vector2.Dot(a, b);
-		float cosAlpha = dot / (a.Length() * b.Length());
-		float rad = MathF.Acos(cosAlpha);
-		return rad * 180f / MathF.PI;
-	}
-}
-
-public readonly ref struct Tile(Pos pos, Map map)
+public readonly ref struct Tile_(Pos pos, Map map)
 {
 	public Definition Def => map.Registry[map.Keys[pos]];
 	public Pos Pos => pos;
@@ -102,7 +39,7 @@ public class Map
 
 	// Indexer
 
-	public Tile this[Pos pos] => new(pos, this);
+	public Tile_ this[Pos pos] => new(pos, this);
 
 	// Constructors
 
@@ -155,7 +92,7 @@ public class Map
 				yield return new Pos(L1, L2);
 			}
 		}
-		for ( ; L1 < radius + 1; L1++)
+		for (; L1 < radius + 1; L1++)
 		{
 			for (L2 = (sbyte)-radius; L2 <= radius - L1; L2++)
 			{
@@ -231,12 +168,12 @@ public class Map
 	public static readonly
 	Dictionary<Pos, (Pos L, Pos R)> Sector60Vecs = new()
 	{
-		[Dir.Top ] = (Dir.TopL, Dir.TopR),
-		[Dir.TopR] = (Dir.Top, 	Dir.BotR),
-		[Dir.BotR] = (Dir.TopR, Dir.Bot	),
-		[Dir.Bot ] = (Dir.BotR, Dir.BotL),
-		[Dir.BotL] = (Dir.Bot, 	Dir.TopL),
-		[Dir.TopL] = (Dir.BotL, Dir.Top	),
+		[Dir.Top] = (Dir.TopL, Dir.TopR),
+		[Dir.TopR] = (Dir.Top, Dir.BotR),
+		[Dir.BotR] = (Dir.TopR, Dir.Bot),
+		[Dir.Bot] = (Dir.BotR, Dir.BotL),
+		[Dir.BotL] = (Dir.Bot, Dir.TopL),
+		[Dir.TopL] = (Dir.BotL, Dir.Top),
 	};
 
 	// Shoot sector

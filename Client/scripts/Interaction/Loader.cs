@@ -5,9 +5,9 @@ namespace Interaction;
 
 public static class Loader
 {
-	public static Dictionary<byte, Logic.Entities.Tiles.Definition> LoadTiles()
+	public static Dictionary<byte, Core.Berlin.Tile.Definition> LoadTiles()
 	{
-		Dictionary<byte, Logic.Entities.Tiles.Definition> result = [];
+		Dictionary<byte, Core.Berlin.Tile.Definition> result = [];
 		foreach (var t in Enum.GetValues<Import.TileType>())
 		{
 			result.Add((byte)t, new()

@@ -1,7 +1,6 @@
 using Godot;
-using System;
 using System.Collections.Generic;
-using Logic;
+using Core;
 
 namespace Visual;
 
@@ -21,7 +20,7 @@ public partial class Squads : Node3D
 	// Id -> Model
 	public readonly Node3D[] Models;
 
-	public Squads(Node3D[] registry, Logic.Squads squads)
+	public Squads(Node3D[] registry, Core.Berlin.Squads squads)
 	{
 		var count = squads.Keys.Length;
 
@@ -36,7 +35,7 @@ public partial class Squads : Node3D
 			ushort key = squads.Keys[id];
 
 			Node3D model = (Node3D)Registry[key].Duplicate();
-			model.Position = Visual.Models.PosToWorld(p);
+			model.Position = new(p.Vec2.X, 0, p.Vec2.Y);
 			Models[id] = model;
 
 			Ids.Add(model, id);

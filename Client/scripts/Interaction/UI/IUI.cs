@@ -4,11 +4,11 @@ namespace Interaction.UI;
 
 public interface IUI
 {
-	void Update(Logic.Tile tile, IList<ushort> squads);
+	void Update(Core.Berlin.Tile_ tile, IList<ushort> squads);
 
 	void HideTile();
 
-	void Update(Visual.SquadData vis, Logic.Squad squad, LocalePackString locale);
+	void Update(Visual.SquadData vis, Core.Berlin.Squad_ squad, LocalePackString locale);
 
 	void HideSquad();
 }

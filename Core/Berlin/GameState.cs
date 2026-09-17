@@ -1,23 +1,35 @@
-using System;
-using System.Linq;
+namespace Core.Berlin;
 
-namespace Logic;
-
-public class GameState
+public enum Events : byte
 {
-	public Squads Squads { get; init; }
+	Attack,
+	SetSmoke,
+	DurabilityTest,
+}
 
-	public Orders Orders { get; init; } // 1sq = 1hod = 1order
+public class GameState(Army[] armies) : Core.Session<Events, Order.Data>(armies)
+{
+	public required Squads Squads { get; init; }
 
-	public Map Map { get; init; }
+	public required Orders Orders { get; init; } // 1sq = 1hod = 1order
+
+	public required Map Map { get; init; }
 
 	// Functions
+
+	protected override bool Execute(Events e, Order.Data data) => e switch
+	{
+		Events.Attack => Attack(data.TargetId, data.ExecutorId) == AttackResult.Success,
+		Events.SetSmoke => SetSmoke(data.TargetPos),
+		Events.DurabilityTest => Squads.DurabilityTest(data.TargetId),
+		_ => false,
+	};
 
 	public bool Observe(Pos from, Pos to)
 	{
 		foreach (var pos in Map.Raycast(from, to))
 		{
-			if (Map[pos].Def.Capabilities.Barrier)
+			if (Map.Registry[Map.Keys[pos]].Capabilities.Barrier)
 				return false;
 		}
 		return true;
@@ -31,9 +43,10 @@ public class GameState
 		return Squads.Friends(id).Any(fId => Observe(Squads[fId].Pos, pos));
 	}
 
-	public void SetSmoke(Pos pos)
+	public bool SetSmoke(Pos pos)
 	{
 		Map.IsOnSmoke[pos] = true;
+		return true;
 	}
 
 	public bool IsInSector60(ushort target, ushort attacker)

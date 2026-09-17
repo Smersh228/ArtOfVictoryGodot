@@ -1,7 +1,6 @@
-using System;
 using System.Collections;
 
-namespace Logic.Entities.Tiles;
+namespace Core.Berlin.Tile;
 
 public readonly struct Capabilities(bool Barrier, bool TroopTrench, bool TankTrench, bool DOT)
 {
@@ -16,5 +15,5 @@ public class Definition
 {
 	public Capabilities Capabilities { get; init; }
 
-	public Squads.Type[] CanAmbushOrder { get; init; }
+	public Squad.Type[] CanAmbushOrder { get; init; }
 }

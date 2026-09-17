@@ -1,11 +1,10 @@
-using System;
 using System.Collections;
-using System.Collections.Generic;
-using Logic.Entities.Squads;
+using Core.Berlin.Squad;
 
-namespace Logic;
+namespace Core.Berlin;
 
-public readonly ref struct Squad(ushort id, Squads squads)
+
+public readonly ref struct Squad_(ushort id, Squads squads)
 {
 	// Entity values
 	public ushort ID => id;
@@ -20,7 +19,7 @@ public readonly ref struct Squad(ushort id, Squads squads)
 	public byte Durability => (byte)(Def.Stats.Durability.Value - Data.Loss);
 	// Data dependent
 	public bool Reach(Pos pos) => Map.Distance(Pos, pos) <= Def.FirePower.Range;
-	public byte FP(Squad enemy)
+	public byte FP(Squad_ enemy)
 	{
 		var dist = Map.Distance(Pos, enemy.Pos);
 
@@ -49,7 +48,7 @@ public class Squads(Definition[] set, ushort[] keys, Data[] data, Pos[] position
 	// Id -> Is under fire supression
 	public BitArray FireSupression { get; } = new(keys.Length);
 
-	public Squad this[ushort id] => new(id, this);
+	public Squad_ this[ushort id] => new(id, this);
 
 	public List<ushort> OnTile(Pos pos)
 	{
@@ -64,8 +63,8 @@ public class Squads(Definition[] set, ushort[] keys, Data[] data, Pos[] position
 
 	public AttackResult Attack(ushort attackerId, ushort targetId, byte cost = 1, float fpMult = 1f, byte? accuracySet = null)
 	{
-		var attacker = new Squad(attackerId, this);
-		var target = new Squad(targetId, this);
+		var attacker = new Squad_(attackerId, this);
+		var target = new Squad_(targetId, this);
 		// 0 check ammo
 		if (attacker.Ammo >= cost)
 			attacker.Data.AmmoLoss += cost;
@@ -104,7 +103,7 @@ public class Squads(Definition[] set, ushort[] keys, Data[] data, Pos[] position
 	///<summary> Returns <c>isPassed</c> bool </summary>
 	public bool DurabilityTest(ushort id)
 	{
-		var squad = new Squad(id, this);
+		var squad = new Squad_(id, this);
 		var count = squad.Def.Stats.Durability.Rolls;
 		var roll = Dices.D6.Roll(count).Sum();
 		if (roll <= squad.Durability)

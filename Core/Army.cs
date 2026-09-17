@@ -1,6 +1,4 @@
-using System;
-
-namespace Logic.Entities.Squads;
+namespace Core;
 
 public enum Army : byte
 {

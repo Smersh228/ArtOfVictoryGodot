@@ -1,19 +1,17 @@
-using System;
 using System.Collections;
-using System.Collections.Generic;
-using Logic.Entities.Orders;
+using Core.Berlin.Order;
 
-namespace Logic;
+namespace Core.Berlin;
 
-public readonly ref struct Order(ushort squadId, Orders orders)
-{
-	public byte Key => orders.Keys[squadId];
-	public Description Desc => orders.Registry[Key];
-	public Action<GameState, Data> Action => orders.ActionRegistry[Key];
-	public Data Data => orders.Data[squadId];
+// public readonly ref struct Order(ushort squadId, Orders orders)
+// {
+// 	public byte Key => orders.Keys[squadId];
+// 	public Description Desc => orders.Registry[Key];
+// 	public Action<GameState, Data> Action => orders.ActionRegistry[Key];
+// 	public Data Data => orders.Data[squadId];
 
-	public void Execute(GameState state) => Action.Invoke(state, Data);
-};
+// 	public void Execute(GameState state) => Action.Invoke(state, Data);
+// };
 
 public class Orders (Dictionary<byte, Description> set, Dictionary<byte, Action<GameState, Data>> actionSet, ushort squadsCount)
 {

@@ -1,6 +1,4 @@
-using System;
-
-namespace Logic.Entities.Orders;
+namespace Core.Berlin.Order;
 
 public class Description
 {
@@ -13,9 +11,3 @@ public class Description
 
 // TODO: add hexes for moving orders (maximum 4?)
 public record struct Data(ushort ExecutorId, Pos Direction, ushort TargetId, Pos TargetPos, byte Duration);
-
-public class Definition
-{
-	public Description Description { get; init; }
-	public Action<Data> Execute { get; init; }
-}

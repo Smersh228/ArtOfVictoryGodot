@@ -1,7 +1,4 @@
-using System;
-using System.Collections.Generic;
-
-namespace Logic.Entities.Squads;
+namespace Core.Berlin.Squad;
 
 public readonly struct Durability
 {

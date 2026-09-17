@@ -1,7 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
-using Logic;
+using Core;
 
 namespace Visual;
 
@@ -15,14 +15,14 @@ public partial class Map : Node3D
 	public required Action<Pos> Select { get; init; }
 	public required Action<Pos> Deselect { get; init; }
 
-	public Map(Dictionary<byte, Node3D> registry, Logic.Map map)
+	public Map(Dictionary<byte, Node3D> registry, Core.Berlin.Map map)
 	{
 		Registry = registry;
 		Models = [];
 		Positions = [];
 		foreach (var pos in map.EnumerateRadius())
 		{
-			Vector3 coord = Visual.Models.PosToWorld(pos);
+			Vector3 coord = new(pos.Vec2.X, 0, pos.Vec2.Y);//Visual.Models.PosToWorld(pos);
 			var key = map.Keys[pos];
 			Node3D model = (Node3D)Registry[key].Duplicate();
 			model.Position = coord;
