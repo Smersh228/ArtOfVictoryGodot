@@ -19,11 +19,6 @@ run/main_scene="uid://cb722r4hxuhv3"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://sprites/icon.svg"
 
-[autoload]
-
-UnitData="*res://scripts/UnitData.cs"
-HexTileData="*res://scripts/HexTileData.cs"
-
 [dotnet]
 
 project/assembly_name="3d_hexagons"

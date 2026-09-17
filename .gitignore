@@ -8,3 +8,7 @@
 
 #drawio
 *.drawio.bkp
+
+# C# out
+*obj/
+*bin/
