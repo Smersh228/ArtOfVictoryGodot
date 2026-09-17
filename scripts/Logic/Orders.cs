@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Logic.Entities.Orders;
 
@@ -24,4 +25,6 @@ public class Orders (Dictionary<byte, Description> set, Dictionary<byte, Action<
 	public byte[] Keys { get; } = new byte[squadsCount];
 	// SquadId -> Data
 	public Data[] Data { get; } = new Data[squadsCount];
+	// Id -> IsOrderExecutionStopped
+	public BitArray Stopped { get; } = new(squadsCount);
 }

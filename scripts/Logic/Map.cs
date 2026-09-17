@@ -77,6 +77,8 @@ public class Map
 	public Dictionary<byte, Definition> Registry { get; init; }
 	// Pos -> Key
 	public Dictionary<Pos, byte> Keys { get; init; }
+	// Pos -> IsSmoke
+	public Dictionary<Pos, bool> IsOnSmoke { get; init; } //move to tile capabilities
 
 	private readonly byte radius;
 
@@ -122,6 +124,7 @@ public class Map
 			Radius = radius,
 			Registry = registry,
 			Keys = keys,
+			IsOnSmoke = new(keys.Count)
 		};
 	}
 

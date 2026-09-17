@@ -101,7 +101,8 @@ public class Squads(Definition[] set, ushort[] keys, Data[] data, Pos[] position
 		return AttackResult.Success;
 	}
 
-	public void DurabilityTest(ushort id)
+	///<summary> Returns <c>isPassed</c> bool </summary>
+	public bool DurabilityTest(ushort id)
 	{
 		var squad = new Squad(id, this);
 		var count = squad.Def.Stats.Durability.Rolls;
@@ -109,11 +110,23 @@ public class Squads(Definition[] set, ushort[] keys, Data[] data, Pos[] position
 		if (roll <= squad.Durability)
 		{
 			FireSupression[id] = false;
+			return true;
 		}
 		else
 		{
 			FireSupression[id] = true;
 			squad.Data.Loss += 1;
+			return false;
+		}
+	}
+
+	public IEnumerable<ushort> Friends(ushort ofId)
+	{
+		Army army = this[ofId].Def.Stats.Army;
+		for (ushort id = 0; id < keys.Length; id++)
+		{
+			if (this[id].Def.Stats.Army == army)
+				yield return id;
 		}
 	}
 }

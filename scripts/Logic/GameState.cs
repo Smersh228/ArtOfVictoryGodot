@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace Logic;
 
@@ -25,6 +26,16 @@ public class GameState
 	public bool Observe(ushort fromId, ushort toId)
 		=> Observe(Squads[fromId].Pos, Squads[toId].Pos);
 
+	public bool FriendObserve(ushort id, Pos pos)
+	{
+		return Squads.Friends(id).Any(fId => Observe(Squads[fId].Pos, pos));
+	}
+
+	public void SetSmoke(Pos pos)
+	{
+		Map.IsOnSmoke[pos] = true;
+	}
+
 	public bool IsInSector60(ushort target, ushort attacker)
 		=> Map.IsInSector60(Squads[target].Pos, Squads[attacker].Pos, Orders.Data[attacker].Direction);
 
@@ -44,6 +55,17 @@ public class GameState
 		{
 			if (flags[id]) Squads.DurabilityTest(id);
 		}
+	}
+
+	public void DurabilityTest(ushort id, Action<ushort> onFail)
+	{
+		var isPassed = Squads.DurabilityTest(id);
+		if (!isPassed) onFail(id);
+	}
+
+	public void StopExecution(ushort id)
+	{
+		Orders.Stopped[id] = true;
 	}
 
 	public byte Distance(ushort fromId, ushort toId)
