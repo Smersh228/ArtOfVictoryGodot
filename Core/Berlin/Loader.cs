@@ -27,7 +27,7 @@ public static class LoaderTEST
 	public static Order<Events>[] Orders()
 	{
 		Order<Events>
-		order0 = new([Events.TESTEVENT, Events.CheckTargetOrderInList]),
+		order0 = new([Events.TESTEVENT, Events.ReqTargetOrderInList]),
 		order1 = new([Events.SetSmoke]);
 		return [order0, order1];
 	}

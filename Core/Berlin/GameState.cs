@@ -14,26 +14,60 @@ public record class Session(Players Players, Turns Turns, Tiles TileSet, Map Map
 	{
 		var exec = Execution(key.turnId, key.executorId);
 		var order = Orders[exec.OrderId];
-		for (ushort i = 0; i < order.Events.Length; i++)
+		for (byte index = 0; index < order.Events.Length; index++)
 		{
-			switch (order.Events[i])
+			switch (order.Events[index])
 			{
-				case Events.CheckDistanceMin:
-					Pos from = Squad(key.executorId).Pos;
-					ushort targetId = exec.Event(i).TargetSquadId;
-					Pos to = Squad(targetId).Pos;
-					byte distance = from.Distance(to);
-					byte min = Event(exec.OrderId, i).MinDistance;
-					if (distance < min) return false;
-					continue;
-				case Events.CheckTargetOrderInList:
-					var targetExecution = Execution(key.turnId, exec.Event(i).TargetSquadId);
-					BitArray orderList = Event(exec.OrderId, i).OrderSet;
-					if (!orderList[targetExecution.OrderId]) return false;
-					continue;
+				case Events.ReqDistMin:
+					if (ReqDistMin(exec, index)) continue;
+					else return false;
+				case Events.ReqDistMax:
+					if (ReqDistMax(exec, index)) continue;
+					else return false;
+				case Events.ReqTargetOrderInList:
+					if (ReqTargetOrderInList(key.turnId, exec, index)) continue;
+					else return false;
+				case Events.ReqExecutorTypeInList:
+					if (ReqExecutorTypeInList(exec, index)) continue;
+					else return false;
 			}
 		}
 		return true;
+	}
+
+	public bool ReqDistMin(Execution ctx, byte index)
+	{
+		Pos from = ctx.Executor.Pos;
+		ushort targetId = ctx.Event(index).TargetSquadId;
+		Pos to = Squad(targetId).Pos;
+		byte distance = from.Distance(to);
+		byte min = Event(ctx.OrderId, index).MinDistance;
+		return distance >= min;
+	}
+
+	public bool ReqDistMax(Execution ctx, byte index)
+	{
+		Pos from = ctx.Executor.Pos;
+		ushort targetId = ctx.Event(index).TargetSquadId;
+		Pos to = Squad(targetId).Pos;
+		byte distance = from.Distance(to);
+		byte max = Event(ctx.OrderId, index).MaxDistance;
+		return distance <= max;
+	}
+
+	public bool ReqTargetOrderInList(ushort turnId, Execution ctx, byte index)
+	{
+		var targetExecution = Execution(turnId, ctx.Event(index).TargetSquadId);
+		BitArray orderList = Event(ctx.OrderId, index).OrderSet;
+		return orderList[targetExecution.OrderId];
+	}
+
+	public bool ReqExecutorTypeInList(Execution ctx, byte index)
+	{
+		Type type = ctx.Executor.Type;
+		byte typeIndex = (byte)type;
+		OrderEvent oe = Event(ctx.OrderId, index);
+		return oe.SquadTypeSet[typeIndex];
 	}
 
 	public AttackResult Attack(ushort attackerId, ushort targetId, byte cost = 1, float fpMult = 1f, byte? accuracySet = null)

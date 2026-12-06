@@ -4,9 +4,9 @@ namespace Core.Berlin;
 
 public enum Events : byte
 {
-	CheckDistanceMin,
-	CheckDistanceMax,
-	CheckTargetOrderInList,
+	ReqDistMin,
+	ReqDistMax,
+	ReqTargetOrderInList,
 	TESTEVENT,
 
 	//O:Defense
@@ -16,6 +16,7 @@ public enum Events : byte
 
 	//O:FireForSupression
 	// CheckExecIsNot(Ianks, DefensiveVehicle, Artillery); //its in another layer
+	ReqExecutorTypeInList, //BitArray
 	// CheckSiht();
 	// CheckRange();
 	// DurabilityTest(Enemy);
@@ -59,9 +60,9 @@ public static class Params
 {
 	public static readonly Dictionary<Events, EventParamKeys> EventKeys = new()
 	{
-		[Events.CheckDistanceMin] = EventParamKeys.Distance,
-		[Events.CheckDistanceMax] = EventParamKeys.Distance,
-		[Events.CheckTargetOrderInList] = EventParamKeys.OrderSet
+		[Events.ReqDistMin] = EventParamKeys.Distance,
+		[Events.ReqDistMax] = EventParamKeys.Distance,
+		[Events.ReqTargetOrderInList] = EventParamKeys.OrderSet
 	};
 
 	public static readonly Dictionary<Events, ExecutionParamKeys> ExecutionKeys = new()
@@ -82,6 +83,7 @@ public readonly ref struct OrderEvent((ushort OrderId, ushort Index) key, Sessio
 	public byte MinDistance { get => Vars.Byte[key]; set => Vars.Byte[key] = value; }
 	public byte MaxDistance { get => Vars.Byte[key]; set => Vars.Byte[key] = value; }
 	public BitArray OrderSet { get => Vars.BitSet[key]; set => Vars.BitSet[key] = value; }
+	public BitArray SquadTypeSet { get => Vars.BitSet[key]; set => Vars.BitSet[key] = value; }
 }
 
 public readonly ref struct Execution((ushort TurnIndex, ushort ExecutorId) key, Session session)
@@ -89,6 +91,8 @@ public readonly ref struct Execution((ushort TurnIndex, ushort ExecutorId) key, 
 	public ushort TurnIndex => key.TurnIndex;
 	public ushort ExecutorId => key.ExecutorId;
 	public readonly ushort OrderId => session.Turns[key];
+
+	public Squad Executor => session.Squad(ExecutorId);
 
 	public ExecutionEvent Event(ushort index) => new((TurnIndex, ExecutorId, index), session);
 }
