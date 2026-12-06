@@ -21,7 +21,7 @@ config/icon="res://sprites/icon.svg"
 
 [dotnet]
 
-project/assembly_name="3d_hexagons"
+project/assembly_name="ArtOfVictoryGodot"
 
 [input]
 
