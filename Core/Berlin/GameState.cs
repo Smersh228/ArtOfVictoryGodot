@@ -1,88 +1,117 @@
+using System.Collections;
+
 namespace Core.Berlin;
 
-public enum Events : byte
+public record class Session(Players Players, Turns Turns, Tiles TileSet, Map Map, SquadSet SquadSet, SquadOrders SquadOrders, Squads Squads, Order<Events>[] Orders, EventParamValues EventParamValues, ExecutionParamValues ExecutionParamValues) : Core.Session(Players, Turns)
 {
-	Attack,
-	SetSmoke,
-	DurabilityTest,
-}
+	public Squad Squad(ushort id) => new(id, this);
+	public Tile Tile(Pos Pos) => new(Pos, this);
+	public OrderEvent Event(ushort orderId, ushort index) => new((orderId, index), this);
+	public Execution Execution(ushort turnId, ushort squadId) => new((turnId, squadId), this);
 
-public class GameState(Army[] armies) : Core.Session<Events, Order.Data>(armies)
-{
-	public required Squads Squads { get; init; }
-
-	public required Orders Orders { get; init; } // 1sq = 1hod = 1order
-
-	public required Map Map { get; init; }
-
-	// Functions
-
-	protected override bool Execute(Events e, Order.Data data) => e switch
+	// add current execution state DB
+	protected override bool Execute((ushort turnId, ushort executorId) key)
 	{
-		Events.Attack => Attack(data.TargetId, data.ExecutorId) == AttackResult.Success,
-		Events.SetSmoke => SetSmoke(data.TargetPos),
-		Events.DurabilityTest => Squads.DurabilityTest(data.TargetId),
-		_ => false,
-	};
-
-	public bool Observe(Pos from, Pos to)
-	{
-		foreach (var pos in Map.Raycast(from, to))
+		var exec = Execution(key.turnId, key.executorId);
+		var order = Orders[exec.OrderId];
+		for (ushort i = 0; i < order.Events.Length; i++)
 		{
-			if (Map.Registry[Map.Keys[pos]].Capabilities.Barrier)
-				return false;
+			switch (order.Events[i])
+			{
+				case Events.CheckDistanceMin:
+					Pos from = Squad(key.executorId).Pos;
+					ushort targetId = exec.Event(i).TargetSquadId;
+					Pos to = Squad(targetId).Pos;
+					byte distance = from.Distance(to);
+					byte min = Event(exec.OrderId, i).MinDistance;
+					if (distance < min) return false;
+					continue;
+				case Events.CheckTargetOrderInList:
+					var targetExecution = Execution(key.turnId, exec.Event(i).TargetSquadId);
+					BitArray orderList = Event(exec.OrderId, i).OrderSet;
+					if (!orderList[targetExecution.OrderId]) return false;
+					continue;
+			}
 		}
 		return true;
 	}
 
-	public bool Observe(ushort fromId, ushort toId)
-		=> Observe(Squads[fromId].Pos, Squads[toId].Pos);
-
-	public bool FriendObserve(ushort id, Pos pos)
+	public AttackResult Attack(ushort attackerId, ushort targetId, byte cost = 1, float fpMult = 1f, byte? accuracySet = null)
 	{
-		return Squads.Friends(id).Any(fId => Observe(Squads[fId].Pos, pos));
-	}
+		var attacker = Squad(attackerId);
+		var target = Squad(targetId);
 
-	public bool SetSmoke(Pos pos)
-	{
-		Map.IsOnSmoke[pos] = true;
-		return true;
-	}
+		if (!attacker.Sector60(target.Pos)) return AttackResult.Unreachable;
 
-	public bool IsInSector60(ushort target, ushort attacker)
-		=> Map.IsInSector60(Squads[target].Pos, Squads[attacker].Pos, Orders.Data[attacker].Direction);
-
-	public AttackResult Attack(ushort target, ushort attacker, byte cost = 1, float fpMult = 1f, byte? accuracySet = null)
-	{
-		if (IsInSector60(target, attacker))
+		// 0 check ammo
+		if (attacker.Ammo < cost) return AttackResult.NoAmmo;
+		attacker.AmmoLoss += cost;
+		// 1 count target defense
+		// 2 count view line and distance to target
+		byte distance = attacker.Pos.Distance(target.Pos);
+		if (attacker.FirePower.Range < distance)
+			return AttackResult.Unreachable;
+		// 3 get target type
+		// 4 get fire power (as D6 count) (intensity)
+		var fp = (byte)MathF.Floor(attacker.FP(target) * fpMult);
+		if (fp == 0) return AttackResult.LowPower;
+		// 5 roll dices
+		// 6 compare rolls with accuracy
+		byte acc;
+		if (accuracySet.HasValue)
 		{
-			return Squads.Attack(attacker, target, cost, fpMult, accuracySet);
+			acc = accuracySet.Value;
 		}
-		else return AttackResult.Unreachable;
+		else acc = attacker.FirePower.Accuracy[distance - 1];
+		// 7 remove dices > accuracy for distance
+		// 8 other dices counts as attacks
+		int attackCount = Dices.D6.Roll(fp).Count(max: acc);
+		if (attackCount == 0) return AttackResult.Miss;
+		// 9 attacks count -= targets defense, compute new defense
+		if (target.Armor >= attackCount)
+			return AttackResult.NoPenetration;
+		attackCount -= target.Armor;
+		// 10 now attacks counts as hits
+		// 11 each hit removes durability count / loss
+		target.Loss += (byte)attackCount;
+		return AttackResult.Success;
 	}
 
-	public void RecoveryTests()
+	///<summary> Returns <c>isPassed</c> bool </summary>
+	public bool DurabilityTest(ushort id)
 	{
-		var flags = Squads.FireSupression;
-		for (ushort id = 0; id < flags.Length; id++)
+		var squad = Squad(id);
+		var count = squad.Durability.Rolls;
+		var roll = Dices.D6.Roll(count).Sum();
+		if (roll <= squad.DurabilityValue)
 		{
-			if (flags[id]) Squads.DurabilityTest(id);
+			squad.FireSupression = false;
+			return true;
+		}
+		else
+		{
+			squad.FireSupression = true;
+			squad.Loss += 1;
+			return false;
 		}
 	}
 
 	public void DurabilityTest(ushort id, Action<ushort> onFail)
 	{
-		var isPassed = Squads.DurabilityTest(id);
+		bool isPassed = DurabilityTest(id);
 		if (!isPassed) onFail(id);
 	}
 
-	public void StopExecution(ushort id)
+	public void RecoveryTests()
 	{
-		Orders.Stopped[id] = true;
+		BitArray supression = Squads.FireSupression;
+		for (ushort id = 0; id < supression.Length; id++)
+		{
+			if (supression[id]) DurabilityTest(id);
+		}
 	}
 
-	public byte Distance(ushort fromId, ushort toId)
-	{
-		return Map.Distance(Squads[fromId].Pos, Squads[toId].Pos);
-	}
+	public bool Observe(Pos from, Pos to) => from.Raycast(to).Any(pos => Tile(pos).Flags.HasFlag(Flags.Barrier));
+
+	public bool Observe(ushort fromId, ushort toId) => Observe(Squad(fromId).Pos, Squad(toId).Pos);
 }

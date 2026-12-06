@@ -15,7 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="ArtOfVictory"
-run/main_scene="uid://cb722r4hxuhv3"
+run/main_scene="uid://du8kc74pcjvme"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 config/icon="res://sprites/icon.svg"
 

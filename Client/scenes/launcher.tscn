@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://du8kc74pcjvme"]
+
+[ext_resource type="Script" uid="uid://7akffjaurf11" path="res://scripts/Launcher.cs" id="1_ut831"]
+
+[node name="Launcher" type="TabContainer" unique_id=423361610]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+current_tab = 0
+
+[node name="Play" type="CenterContainer" parent="." unique_id=864738025]
+layout_mode = 2
+script = ExtResource("1_ut831")
+metadata/_tab_index = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Play" unique_id=1714942381]
+layout_mode = 2
+
+[node name="Grid" type="GridContainer" parent="Play/VBoxContainer" unique_id=1996283201]
+layout_mode = 2
+columns = 4
+
+[node name="Label" type="Label" parent="Play/VBoxContainer/Grid" unique_id=1776283861]
+layout_mode = 2
+text = "RuleSet:"
+
+[node name="RuleSets" type="OptionButton" parent="Play/VBoxContainer/Grid" unique_id=1687569485]
+unique_name_in_owner = true
+layout_mode = 2
+flat = true
+
+[node name="PlayButton" type="Button" parent="Play/VBoxContainer" unique_id=1875815011]
+unique_name_in_owner = true
+layout_mode = 2
+text = "PLAY"
+
+[node name="Editor" type="VBoxContainer" parent="." unique_id=1711064022]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1

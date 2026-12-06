@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://sm3u6osy5jc6"]
+
+[ext_resource type="Script" uid="uid://dc2i148m7wqkc" path="res://scripts/Berlin/UI.cs" id="1_1ewtp"]
+
+[node name="UI" type="Control" unique_id=244132978]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_1ewtp")
+
+[node name="Side" type="VBoxContainer" parent="." unique_id=1550491712]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.14500001
+anchor_bottom = 1.0
+grow_vertical = 2
+
+[node name="Tile" type="VBoxContainer" parent="Side" unique_id=1662636057]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Data" type="HBoxContainer" parent="Side/Tile" unique_id=892944275]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Side/Tile/Data" unique_id=986905731]
+layout_mode = 2
+text = "TILE: "
+
+[node name="Flags" type="Label" parent="Side/Tile/Data" unique_id=2066648550]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Flags"
+
+[node name="ScrollSquads" type="ScrollContainer" parent="Side/Tile" unique_id=1473031127]
+layout_mode = 2
+vertical_scroll_mode = 0
+
+[node name="Squads" type="ItemList" parent="Side/Tile/ScrollSquads" unique_id=1607620675]
+layout_mode = 2
+auto_width = true
+auto_height = true
+item_count = 3
+max_columns = 5
+item_0/text = "Squad 1"
+item_1/text = "Sqaud 2"
+item_2/text = "Sqaud 3"
+
+[node name="Squad" type="VBoxContainer" parent="Side" unique_id=1785210980]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Data" type="HBoxContainer" parent="Side/Squad" unique_id=1659705148]
+layout_mode = 2
+
+[node name="Squad" type="Label" parent="Side/Squad/Data" unique_id=19670298]
+layout_mode = 2
+text = "Squad: "
+
+[node name="Data" type="Label" parent="Side/Squad/Data" unique_id=195129442]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Data"
+
+[node name="Order" type="VBoxContainer" parent="Side/Squad" unique_id=206098379]
+layout_mode = 2
+
+[node name="OrderList" type="ItemList" parent="Side/Squad/Order" unique_id=1006623140]
+unique_name_in_owner = true
+layout_mode = 2
+auto_height = true
+max_columns = 3
+same_column_width = true
+fixed_icon_size = Vector2i(25, 25)
+
+[node name="Params" type="HFlowContainer" parent="Side/Squad/Order" unique_id=1153136909]
+unique_name_in_owner = true
+layout_mode = 2

@@ -1,31 +1,13 @@
 namespace Core;
 
-public abstract class Session<TEvents, TData>(Army[] Armies) where TEvents : Enum
+public abstract record class Session(Players Players, Turns Turns)
 {
-	public uint Counter { get; } = 0;
-	public Dictionary<Army, List<Turn<TData>>> Turns { get; } = GetDict(Armies);
+	public ushort Turn { get; private set; }
 
-	private static Dictionary<Army, List<Turn<TData>>> GetDict(Army[] Armies)
+	public bool AddTurn(ushort playerId, ushort[] orderIds, ExecutionParamValues execParams)
 	{
-		Dictionary<Army, List<Turn<TData>>> dict = new(Armies.Length);
-		foreach (var army in Armies) dict.Add(army, []);
-		return dict;
+		throw new NotImplementedException();
 	}
 
-	public bool Add(Army army, Turn<TData> turn)
-	{
-		if (Turns[army].Count == Counter)
-		{
-			Turns[army].Add(turn);
-			return true;
-		}
-		else return false;
-	}
-
-	protected abstract bool Execute(TEvents e, TData d);
-
-	protected void Execute(Order<TEvents, TData> order, TData data)
-	{
-		foreach (TEvents e in order.Events) Execute(e, data);
-	}
+	protected abstract bool Execute((ushort turnId, ushort executorId) key);
 }
